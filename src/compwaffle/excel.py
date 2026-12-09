@@ -276,9 +276,22 @@ PY_DRAW_FUNCTIONS = r'''def cw_draw_row(values_input, colors_input, shapes_input
     for i,seg in enumerate(cells):
         single = (len(seg)==1 and math.isclose(seg[0][1],0,abs_tol=1e-10)
                   and math.isclose(seg[0][2],1,abs_tol=1e-10))
-        j=seg[0][0] if single else None
-        span = _cw_setting(corners[0,j],default_span) if single else default_span
-        bend = _cw_setting(corners[1,j],default_bend) if single else default_bend
+        span, bend = default_span, default_bend
+        if single:
+            j = seg[0][0]
+            span = _cw_setting(corners[0,j],default_span)
+            bend = _cw_setting(corners[1,j],default_bend)
+        elif seg:
+            weighted = [(b-a, _cw_setting(corners[0,k],default_span),
+                         _cw_setting(corners[1,k],default_bend)) for k,a,b in seg]
+            if any(not (0 <= s <= 0.5 and -1 <= t <= 1) for _,s,t in weighted):
+                raise ValueError('corner_span in [0,.5], corner_bend in [-1,1]')
+            if any((s,t) != (span,bend) for _,s,t in weighted):
+                empty = max(0.0, 1.0 - math.fsum(f for f,_,_ in weighted))
+                weighted.append((empty,span,bend))
+                total = math.fsum(f for f,_,_ in weighted)
+                span = math.fsum(f*s for f,s,_ in weighted) / total
+                bend = math.fsum(f*t for f,_,t in weighted) / total
         left=i*pitch
         path=_cw_path(left,0,cell_w,cell_h,span,bend)
         bg=PathPatch(path,facecolor='#EDF1F5',edgecolor='none',zorder=2)

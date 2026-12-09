@@ -239,8 +239,9 @@ def draw_waffle(
     """Draw a layout without changing Axes limits, returning editable artists.
 
     A completely full, single-category cell uses the category's shape.
-    Fractionally filled or mixed-category cells use the common default shape:
-    their material boundaries stay contiguous, and all fills share one mask.
+    Mixed and partial cells average span and bend by their occupied width
+    fractions, with the default shape for unfilled portions. All fills share
+    one mask, so material boundaries stay contiguous.
     """
     if not math.isfinite(scale) or scale <= 0:
         raise ValueError("scale must be finite and positive")
@@ -265,7 +266,20 @@ def draw_waffle(
         single_full = (len(segments) == 1
                        and math.isclose(segments[0].start, 0, abs_tol=1e-10)
                        and math.isclose(segments[0].end, 1, abs_tol=1e-10))
-        shape = style.shape_for(segments[0].key) if single_full else style.default_shape()
+        shape = style.default_shape()
+        if single_full:
+            shape = style.shape_for(segments[0].key)
+        elif segments and style.shape_map:
+            weighted = [(segment.fraction, style.shape_for(segment.key))
+                        for segment in segments]
+            if any(component_shape != shape for _, component_shape in weighted):
+                empty = max(0.0, 1.0 - math.fsum(f for f, _ in weighted))
+                weighted.append((empty, shape))
+                total = math.fsum(f for f, _ in weighted)
+                shape = CornerShape(
+                    math.fsum(f * s.span for f, s in weighted) / total,
+                    math.fsum(f * s.bend for f, s in weighted) / total,
+                )
         path = cell_path(left, bottom, w, h, shape)
 
         background = PathPatch(

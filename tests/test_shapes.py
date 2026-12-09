@@ -74,7 +74,7 @@ def test_mixed_cell_keeps_single_mask_but_independent_hatches():
     style = WaffleStyle(
         corner_span=.10, corner_bend=ROUND_BEND,
         color_map={"A": "#808080", "B": "#dddddd"},
-        shape_map={"A": (.10, -.8), "B": (.10, .8)},
+        shape_map={"A": (.10, -.8), "B": (.30, .8)},
         hatch_map={"A": "//", "B": ".."},
     )
     fig, ax = plt.subplots()
@@ -84,7 +84,8 @@ def test_mixed_cell_keeps_single_mask_but_independent_hatches():
     segments = [a for a in artists if isinstance(a, Rectangle) and a.get_zorder() == 3]
     assert len(backgrounds) == 20
     assert backgrounds[0].get_path().vertices.tolist() != backgrounds[14].get_path().vertices.tolist()
-    assert backgrounds[14].get_path().vertices.tolist() == cell_path(14 * 1.12, 0, 1, .78, style.default_shape()).vertices.tolist()
+    expected = cell_path(14 * 1.12, 0, 1, .78, CornerShape(.20, 0))
+    np.testing.assert_allclose(backgrounds[14].get_path().vertices, expected.vertices)
     assert any(s.get_hatch() == "//" for s in segments)
     assert any(s.get_hatch() == ".." for s in segments)
     assert all(s.get_clip_path() is not None for s in segments)

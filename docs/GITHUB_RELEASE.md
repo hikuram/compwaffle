@@ -17,7 +17,7 @@ git tag v0.1.4
 git push origin main
 git push origin v0.1.4
 gh release create v0.1.4 --title "compwaffle v0.1.4 — Static Palette Catalog" \
-  --notes "Adds a static palette catalog to generated Excel workbooks, with six Tol variants, CMasher rainforest/neon, and configurable continuous-map sample counts. Preserves the existing Python in Excel engine and core drawing API."
+  --notes "Adds a static palette catalog to generated Excel workbooks, with six Tol variants, CMasher rainforest/neon, and configurable continuous-map sample counts. Fixes mixed-cell corner-shape averaging in both rendering engines without changing the public drawing API or Python in Excel environment ID."
 ```
 
 If your release branch is not `main`, change the push command accordingly.

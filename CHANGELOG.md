@@ -9,8 +9,13 @@
   configure via `palette_counts` / `--palette-counts`, or omit the sheet.
 - Provide static fills, HEX/RGB24 rows, a 16-color selection area and source
   attribution. No macros, conditional formatting, or extra default dependency.
-- Preserve Python in Excel environment, code, formulas and result metadata;
-  the original two-sheet layout remains available with `--no-palettes`.
+- Adding the palette catalog preserves Python in Excel environment, code,
+  formulas and result metadata; the original two-sheet layout remains
+  available with `--no-palettes`.
+- Fix mixed and partially filled cell shapes: average corner span and bend
+  by within-cell width fractions, using the default shape for unfilled
+  portions and missing overrides. Apply the same rule to the local renderer
+  and both Python in Excel engines while retaining one shared cell mask.
 
 ## v0.1.3 — Python in Excel CSV workbook builder
 
