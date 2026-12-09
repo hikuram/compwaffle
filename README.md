@@ -1,6 +1,6 @@
 # compwaffle
 
-**v0.1.3 (GitHub source; initial public release was v0.1.1).** Rounded, fractional-cell waffle charts for Matplotlib, with normalized and variable-length composition scales.
+**v0.1.4 (GitHub source; initial public release was v0.1.1).** Rounded, fractional-cell waffle charts for Matplotlib, with normalized and variable-length composition scales.
 
 A cell can be divided among multiple categories without rounding their individual shares. Cell boundaries are cubic Bézier paths (`PathPatch`), with configurable convex or concave corners. Categories can be distinguished independently by color, shape, and hatch pattern.
 
@@ -15,7 +15,8 @@ A cell can be divided among multiple categories without rounding their individua
 - Conversion to parts relative to one or more selected reference categories, without implicit material-specific assumptions; mass-to-volume conversion with supplied densities.
 - Titles, labels, legends, numeric scale for one-row charts, and experimental `waffle_table()` with property columns and optional row stripes.
 - PNG, SVG, and PDF output; normal Matplotlib `.mplstyle` and `rc_context` support.
-- **New in v0.1.3:** template-free CSV-to-XLSX generator for Python in Excel; supports up to 16 components and 256 plotted compositions, with English workbook labels.
+- **v0.1.3:** template-free CSV-to-XLSX generator for Python in Excel; supports up to 16 components and 256 plotted compositions, with English workbook labels.
+- **New in v0.1.4:** static palette catalog for Excel; choose individual HEX colors or assemble a custom palette from curated discrete and sampled continuous maps.
 
 ## Install
 
@@ -36,7 +37,7 @@ python examples/shape_styles.py
 
 The core drawing package has no pandas dependency; the CSV plotting example uses pandas. The Python in Excel generator uses optional `lxml`.
 
-## Python in Excel: create a workbook from CSV (v0.1.3)
+## Python in Excel: create a workbook from CSV (v0.1.4)
 
 Install the optional Excel generator and use the command line:
 
@@ -47,10 +48,18 @@ compwaffle-excel examples/python_in_excel/example_generic_7.csv -o waffle.xlsx
 
 The workbook is generated **without any XLSX template**. It contains a `table`
 sheet with the CSV data and a `waffle` sheet with editable styles, legend,
-selected evaluation columns, and native Python in Excel plot cells. The drawing
+selected evaluation columns, and native Python in Excel plot cells, plus a
+`palettes` sheet for offline color selection. The drawing
 engine is embedded in the file; **local compwaffle is not required to open or
 recalculate it**. A supported Microsoft 365 Excel environment with Python in
 Excel enabled is required to execute the embedded plots.
+
+Pick colors on `palettes` and paste HEX values into `waffle!B21` onward.
+All six Paul Tol variants, four other qualitative palettes, and six continuous
+maps (default 4, 6, 8, 12 samples) are included. The catalog has static fills,
+not conditional formatting or macros. Use `--palette-counts 4 8 12` to change
+sample counts, or `--no-palettes` to omit the sheet. Default counts require no
+additional dependency; custom CMasher counts may require `pip install cmasher`.
 
 For custom CSV ranges and plotting options, write a short Python script:
 
@@ -70,8 +79,12 @@ build_excel_workbook("input.csv", "output.xlsx", config)
 ```
 
 The CSV itself may contain additional columns and rows. Component columns are
-selected explicitly rather than inferred from names. Python in Excel sends
-code and referenced data to Microsoft's cloud service at recalculation time.
+selected explicitly rather than inferred from names. A tested Excel-authored
+Python environment GUID is retained for compatibility; independently generated
+random UUIDs were rejected as an unsupported Python environment in testing.
+The GUID is not a password or account credential, but future Microsoft 365
+compatibility is not guaranteed. Python in Excel sends code and referenced
+data to Microsoft's cloud service at recalculation time.
 
 **Workflow:** the generated workbook is intended for visualization, not continuous
 editing of formulation data. Copy completed plots as static images into the

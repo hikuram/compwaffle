@@ -1,6 +1,6 @@
 # compwaffle — Matplotlibによる端数対応ワッフルチャート
 
-**v0.1.3（初回公開はv0.1.1、GitHubソース配布）**。配合・構成比などの数値を、角丸セルと端数セルで表すMatplotlibライブラリです。
+**v0.1.4（初回公開はv0.1.1、GitHubソース配布）**。配合・構成比などの数値を、角丸セルと端数セルで表すMatplotlibライブラリです。
 
 ![公開データセットを用いた比率比較表](docs/images/concrete_percent.png)
 
@@ -13,7 +13,8 @@
 - 比率を100%に正規化するモードと、量を維持する可変長モード。
 - 任意の成分（複数も可）を基準量100とする換算、密度を与えた質量→体積換算。
 - 凡例、スケール、コメント、物性列付きの比較表。交互行背景は`show_stripes=False`で無効化可能。
-- **v0.1.3：** CSVからテンプレートなしでPython in Excel用XLSXを生成（最大16成分・256配合）。
+- **v0.1.3：** CSVからテンプレートなしでPython in Excel用XLSXを生成（最大16成分・256配合）。生成ブックは英語表示。
+- **v0.1.4：** 静的な配色一覧シートを標準で収録。好きな色を選び、HEX値を配合の色設定へ転記できる。
 
 ## インストールと確認
 
@@ -31,7 +32,9 @@ python -m pip install -e '.[excel]'
 compwaffle-excel examples/python_in_excel/example_generic_7.csv -o waffle.xlsx
 ```
 
-`table`シートへCSVの全列・全行をコピーし、`waffle`シートに設定、凡例、PYセル、評価値列を生成します。外部XLSXテンプレートは不要です。配合として可視化する列範囲と評価値列はPython側で明示的に指定します。
+`table`シートへCSVの全列・全行をコピーし、`waffle`シートに設定、凡例、PYセル、評価値列を生成します。さらに`palettes`シートに配色一覧を追加します。外部XLSXテンプレートは不要です。配合として可視化する列範囲と評価値列はPython側で明示的に指定します。
+
+`palettes`から色を選び、HEX行を`waffle!B21`以降（Fill color）へ値貼り付けします。Paul Tolの6系列、その他の固定配色4種、連続系6種を収録し、連続系の既定分割数は4・6・8・12色です。通常のセル塗りつぶしなので条件付き書式・マクロ・Python in Excelは不要です。`--palette-counts 4 8 12`で分割数を指定、`--no-palettes`で一覧を省略できます。既定分割数では追加依存は不要で、CMasherの未収録分割数を指定する場合は`cmasher`をインストールします。
 
 ```python
 from dataclasses import replace
@@ -44,7 +47,7 @@ settings = replace(base, composition_range="B2:Q257",
 build_excel_workbook("input.csv", "output.xlsx", settings)
 ```
 
-Excel用の`lxml`はオプション依存です。出力したブックには描画コードが内蔵されますが、PYセルの実行にはMicrosoft 365の対応環境が必要です。Pythonコードや参照数値はクラウドで処理されます。詳細は[Excel向け手順（英語）](docs/EXCEL.md)を参照してください。
+Excel用の`lxml`はオプション依存です。出力したブックには描画コードが内蔵されますが、PYセルの実行にはMicrosoft 365の対応環境が必要です。Pythonコードや参照数値はクラウドで処理されます。環境識別GUIDはExcelが生成した標準的な値を固定採用しており、任意の乱数GUIDでは実行に失敗したため変更しません。ただし将来のMicrosoft側の互換性は保証されません。詳細は[Excel向け手順（英語）](docs/EXCEL.md)を参照してください。
 
 ## Python in Excelの再計算と結果の持ち帰り
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "compwaffle"
-version = "0.1.3"
+version = "0.1.4"
 description = "Rounded fractional-cell waffle charts and Python in Excel CSV workbook generator"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,7 +29,7 @@ compwaffle-excel = "compwaffle.excel:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-compwaffle = ["stylelib/*.mplstyle"]
+compwaffle = ["stylelib/*.mplstyle", "CMASHER_LICENSE.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,4 +1,4 @@
-"""Editable CSV to Python in Excel example (compwaffle v0.1.3).
+"""Editable CSV to Python in Excel example (compwaffle v0.1.4).
 
 Run from the repository root:
     python examples/python_in_excel/build_from_csv.py
@@ -23,6 +23,7 @@ SETTINGS = replace(
     evaluation_columns=('I', 'J', 'K'),
     # Configure one style per component, in composition-column order.
     fill_colors=BASE.fill_colors,
+    palette_counts=(4, 6, 8, 12),  # () omits the static palette catalog
     hatches=BASE.hatches,
     corner_spans=None,
     corner_bends=None,

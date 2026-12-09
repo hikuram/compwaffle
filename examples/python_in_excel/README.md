@@ -1,6 +1,6 @@
 # Python in Excel examples
 
-The recommended v0.1.3 path uses the **template-free CSV workbook generator**
+The recommended v0.1.4 path uses the **template-free CSV workbook generator**
 (`compwaffle.excel`); no manual PY-cell copying is necessary.
 
 ```bash
@@ -16,7 +16,9 @@ python examples/python_in_excel/build_from_csv.py
 - `engine_part1.py`, `engine_part2.py`, `row_example.py.txt`, and
   `swatch_example.py.txt`: **legacy manual Python in Excel setup**. They remain
   available for users who prefer building a workbook themselves, but are not
-  needed for v0.1.3's automatic generator.
+  needed for v0.1.4's automatic generator.
+
+The generated `palettes` sheet provides ordinary cell swatches and copyable HEX/RGB24 codes. Paste HEX values into `waffle!B21` onward.
 
 Generated workbooks require a supported Microsoft 365 Python in Excel session
 to recalculate the embedded plots. The generator builds but does not execute

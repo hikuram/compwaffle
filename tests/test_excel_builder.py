@@ -88,7 +88,7 @@ class BuilderTests(unittest.TestCase):
         # Structural read-only third-party interoperability; never save with openpyxl.
         from openpyxl import load_workbook
         w=load_workbook(outfile,read_only=True,data_only=False)
-        self.assertEqual(w.sheetnames,['table','waffle'])
+        self.assertEqual(w.sheetnames,['table','waffle','palettes'])
         self.assertEqual(w['waffle']['A19'].value,'COMPONENT SETTINGS')
         self.assertTrue(w['waffle']['B37'].value.text.startswith('=_xlfn._xlws.PY'))
 
@@ -143,7 +143,7 @@ class BuilderTests(unittest.TestCase):
             self.assertIn('waffle!$B$25:$Q$25',last)
             self.assertTrue(sheet.xpath('.//s:c[@r="Q33"]/s:f',namespaces=ns))
             self.assertEqual(sheet.xpath('string(.//s:c[@r="Q20"]/s:is/s:t)',namespaces=ns),'Component 16')
-            self.assertEqual(len(z.namelist()),20)
+            self.assertEqual(len(z.namelist()),21)
             # All visible labels are English, except user-provided CSV content.
             self.assertEqual(sheet.xpath('string(.//s:c[@r="A35"]/s:is/s:t)',namespaces=ns),'COMPOSITION VISUALIZATION')
 
@@ -265,9 +265,8 @@ class BuilderTests(unittest.TestCase):
             self.assertEqual(sheet.xpath('count(.//s:c[@r="C37"])',namespaces=ns),0)
             self.assertIn('table!$B2:$C2',sheet.xpath('string(.//s:c[@r="B37"]/s:f)',namespaces=ns))
 
-    def test_generated_sample_matches_tested_excel_profile(self):
-        # A canonical artifact created by the user-tested test-A path is
-        # reproduced by the package API without any source XLSX template.
+    def test_generated_sample_matches_release_example(self):
+        # The packaged example is reproduced without any source XLSX template.
         from compwaffle.excel import build_excel_workbook, ExcelSettings
         src = Path(__file__).resolve().parents[1] / 'examples/python_in_excel/example_generic_7.csv'
         expected = Path(__file__).resolve().parents[1] / 'examples/python_in_excel/example_7_components.xlsx'

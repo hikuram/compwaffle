@@ -1,4 +1,4 @@
-# API reference (v0.1.3)
+# API reference (v0.1.4)
 
 ## `build_layout(data, *, mode='percent', rows=1, columns=20, value_per_cell=None, unit=None, order='row', max_cells=5000)`
 
@@ -77,13 +77,15 @@ Experimental comparison table. `records` can be an iterable (sequence) of mappin
 
 `.mplstyle` can set only standard Matplotlib `rcParams`, e.g. fonts, face colors, figure DPI, vector-font handling. It cannot configure `WaffleStyle`'s `corner_radius` and `gap_x` because those are custom library options. Use a `WaffleStyle` object or a preset for cell geometry.
 
-## `compwaffle.excel` — Python in Excel workbook generation (v0.1.3)
+## `compwaffle.excel` — Python in Excel workbook generation (v0.1.4)
 
 Requires the optional dependency `lxml` (`pip install 'compwaffle[excel]'`). The generated workbook is self-contained and does not require the local compwaffle package at Excel runtime.
 
-- **`ExcelSettings`**: frozen dataclass containing `composition_range`, `sample_id_column`, `evaluation_columns`, `evaluation_labels`, `header_row`, `fill_colors`, `hatches`, `corner_spans`, `corner_bends`, `reference_weights`, `options`, `csv_encoding`, and `csv_delimiter`. Its default values illustrate the seven-component CSV example.
+- **`ExcelSettings`**: frozen dataclass containing `composition_range`, `sample_id_column`, `evaluation_columns`, `evaluation_labels`, `header_row`, `fill_colors`, `hatches`, `corner_spans`, `corner_bends`, `reference_weights`, `options`, `csv_encoding`, `csv_delimiter`, and `palette_counts`. Its default values illustrate the seven-component CSV example.
 - **`build_excel_workbook(csv_file, output_file, settings=None)`**: generate an XLSX file from a CSV and return a dictionary with `rows`, `columns`, `components`, `draw_rows`, `python_cells`, and `output`. The source CSV is copied into the `table` worksheet. Numeric data cells are converted to Excel numbers where safely representable.
-- **`compwaffle-excel`**: CLI with `--composition-range`, `--sample-id-column`, `--evaluation-columns`, `--header-row`, `--csv-encoding`, `--csv-delimiter`, and `--output`. Full appearance customization is available via `ExcelSettings` in a Python script.
+- **`compwaffle-excel`**: CLI with `--composition-range`, `--sample-id-column`, `--evaluation-columns`, `--header-row`, `--csv-encoding`, `--csv-delimiter`, `--palette-counts`, `--no-palettes`, and `--output`. Full appearance customization is available via `ExcelSettings` in a Python script.
+
+The default `palette_counts=(4, 6, 8, 12)` adds a static `palettes` worksheet. Set an empty tuple to omit it; non-default CMasher samples may require `cmasher`.
 
 The generator is limited to **16 contiguous component columns** and **256 data rows** per visualization. `composition_range='B2:H'` uses all remaining CSV data rows; a fully qualified range such as `B2:Q257` selects an exact interval. The workbook writes its settings to `waffle!B4:B15` and a maximum of 274 PY cells.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.4 — Static Excel palette catalog
+
+- Include a `palettes` sheet by default in generated Excel workbooks.
+- Add all six Paul Tol variants, Okabe–Ito, Set2, tab10 and Paired, plus
+  CMasher rainforest/neon and four Matplotlib continuous maps.
+- Default to 4, 6, 8 and 12 equally spaced samples per continuous map;
+  configure via `palette_counts` / `--palette-counts`, or omit the sheet.
+- Provide static fills, HEX/RGB24 rows, a 16-color selection area and source
+  attribution. No macros, conditional formatting, or extra default dependency.
+- Preserve Python in Excel environment, code, formulas and result metadata;
+  the original two-sheet layout remains available with `--no-palettes`.
+
 ## v0.1.3 — Python in Excel CSV workbook builder
 
 - Integrated the template-free, English-first CSV-to-XLSX generator as

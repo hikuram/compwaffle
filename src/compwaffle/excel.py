@@ -35,6 +35,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from lxml import etree
 
+from .palettes import DEFAULT_COUNTS, add_palette_sheet
+
 
 # ---------------------------------------------------------------------------
 # DEFAULT SETTINGS -- override with ExcelSettings(...) in your own script.
@@ -421,6 +423,7 @@ class Settings:
     options: dict[str, float] = field(default_factory=lambda: dict(OPTIONS))
     csv_encoding: str | None = CSV_ENCODING
     csv_delimiter: str = CSV_DELIMITER
+    palette_counts: tuple[int, ...] = DEFAULT_COUNTS  # empty tuple omits the catalog
 
 
 def col_index(letter: str) -> int:
@@ -1203,6 +1206,8 @@ def build(csv_file: Path | str, output_file: Path | str, settings: Settings | No
     files['xl/_rels/workbook.xml.rels'] = rich_relationships()
     files['[Content_Types].xml'] = rich_content_types(files['[Content_Types].xml'])
     files['xl/workbook.xml'] = workbook_calc_features(files['xl/workbook.xml'])
+    if settings.palette_counts:
+        add_palette_sheet(files, settings.palette_counts)
     output_file.parent.mkdir(parents=True, exist_ok=True)
     # No external workbook content or old data are packaged; the only image is
     # a transparent placeholder that is discarded by Excel when PY recalculates.
@@ -1244,6 +1249,11 @@ def main(argv=None):
                         help="CSV header row number (default: 1); use 0 for no header")
     parser.add_argument("--csv-encoding", help="Input CSV encoding (default: auto)")
     parser.add_argument("--csv-delimiter", help="CSV separator (default: comma)")
+    palette_options = parser.add_mutually_exclusive_group()
+    palette_options.add_argument('--palette-counts', type=int, nargs='+', metavar='N',
+                                 help='Continuous-map sample counts (default: 4 6 8 12)')
+    palette_options.add_argument('--no-palettes', action='store_true',
+                                 help='Omit the static palette catalog sheet')
     args = parser.parse_args(argv)
 
     overrides = {}
@@ -1263,10 +1273,14 @@ def main(argv=None):
         overrides["csv_encoding"] = args.csv_encoding
     if args.csv_delimiter is not None:
         overrides["csv_delimiter"] = args.csv_delimiter
+    if args.no_palettes:
+        overrides['palette_counts'] = ()
+    elif args.palette_counts is not None:
+        overrides['palette_counts'] = tuple(args.palette_counts)
     config = replace(Settings(), **overrides)
     try:
         result = build(args.csv, args.output, config)
-    except (ValueError, FileNotFoundError, UnicodeError) as exc:
+    except (ValueError, FileNotFoundError, UnicodeError, RuntimeError) as exc:
         parser.error(str(exc))
     print(f"Workbook: {result['output']}")
     print(f"CSV: {result['rows']} rows, {result['columns']} columns")
